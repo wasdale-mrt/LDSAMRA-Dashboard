@@ -255,7 +255,7 @@
     42,
     29
    ],
-   "Hill Walking/Skiing (winter)": [
+   "Hill Walking (winter)": [
     1,
     0,
     0,
@@ -339,22 +339,8 @@
     3,
     5
    ],
-   "Water Related": [
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
    "Water Sports": [
-    0,
+    1,
     0,
     1,
     2,
@@ -2200,18 +2186,17 @@
  "order": {
   "Activity": [
    "Hill Walking (non-winter)",
+   "Hill Walking (winter)",
+   "Climbing/Scrambling",
+   "MTB/Road Bike",
+   "Orienteering/Fell Running",
+   "Hang Gliding/Paragliding",
    "Other",
    "Non-Mountain Search",
    "Water Sports",
-   "Wild camping",
-   "RTC",
    "Dog/Sheep",
-   "Hill Walking/Skiing (winter)",
-   "Orienteering/Fell Running",
-   "Water Related",
-   "MTB/Road Bike",
-   "Climbing/Scrambling",
-   "Hang Gliding/Paragliding"
+   "Wild camping",
+   "RTC"
   ],
   "Age band": [
    "3-12",
