@@ -55,9 +55,24 @@ WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", 
 # Breakdowns in the export that the dashboard does not show (Lee, 1 Nov 2026).
 NOT_SHOWN = {"Air outcome", "Team role"}
 # Names shown as one bar. The workbook keeps the real name on each call-out;
-# only the dashboard adds them together. Rescue 199 was replaced by Rescue 899
-# in autumn 2026, so both count as the same aircraft (Lee, 13 Dec 2026).
-MERGE = {"Air support": {"Rescue 199": "Rescue 199/899", "Rescue 899": "Rescue 199/899"}}
+# only the dashboard adds them together (Lee, 13 Dec 2026).
+#  - Rescue 199 was replaced by Rescue 899 in autumn 2026: same aircraft role.
+#  - Activities were split in autumn 2026 (Climbing and Scrambling, and so on),
+#    but 2025 and Jan-Aug 2026 only hold the old joined names. Joined again here
+#    so nothing shows twice. Old "Water Related" counts as Water Sports, and
+#    2025's "Hill Walking/Skiing (winter)" as Hill Walking (winter).
+MERGE = {
+    "Air support": {"Rescue 199": "Rescue 199/899", "Rescue 899": "Rescue 199/899"},
+    "Activity": {
+        "Climbing": "Climbing/Scrambling", "Scrambling": "Climbing/Scrambling",
+        "Dog": "Dog/Sheep", "Sheep": "Dog/Sheep",
+        "MTB": "MTB/Road Bike", "Road Bike": "MTB/Road Bike",
+        "Orienteering": "Orienteering/Fell Running", "Fell Running": "Orienteering/Fell Running",
+        "Hang Gliding": "Hang Gliding/Paragliding", "Paragliding": "Hang Gliding/Paragliding",
+        "Water Related": "Water Sports",
+        "Hill Walking/Skiing (winter)": "Hill Walking (winter)",
+    },
+}
 
 
 def merged(dim, cat):

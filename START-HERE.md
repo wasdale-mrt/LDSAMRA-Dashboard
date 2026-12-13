@@ -66,6 +66,12 @@ handover notes in the private `ldsamra-stats` repository before rearranging.
   13 Dec 2026). Rescue 899 replaced Rescue 199 in autumn 2026. The workbook
   keeps the real aircraft on each call-out; `MERGE` in `tools/build_stats.py`
   adds them together, in every year. Add a line there to merge other names.
+- **Split activities are joined again** (Lee, 13 Dec 2026). The workbook
+  now records Climbing and Scrambling (and so on) separately, but 2025 and
+  Jan-Aug 2026 only have the joined names, so the chart showed both. `MERGE`
+  joins them: Climbing/Scrambling, Dog/Sheep, MTB/Road Bike,
+  Orienteering/Fell Running, Hang Gliding/Paragliding; Water Related counts as
+  Water Sports; Hill Walking/Skiing (winter) as Hill Walking (winter).
 
 ## Highest recorded year box (added 5 Nov 2026)
 
