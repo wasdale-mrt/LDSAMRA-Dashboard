@@ -54,6 +54,14 @@ DAYS = "Days with a call-out"
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 # Breakdowns in the export that the dashboard does not show (Lee, 1 Nov 2026).
 NOT_SHOWN = {"Air outcome", "Team role"}
+# Names shown as one bar. The workbook keeps the real name on each call-out;
+# only the dashboard adds them together. Rescue 199 was replaced by Rescue 899
+# in autumn 2026, so both count as the same aircraft (Lee, 13 Dec 2026).
+MERGE = {"Air support": {"Rescue 199": "Rescue 199/899", "Rescue 899": "Rescue 199/899"}}
+
+
+def merged(dim, cat):
+    return MERGE.get(dim, {}).get(cat, cat)
 
 
 # ---------------------------------------------------------------- reading
@@ -125,6 +133,7 @@ def build_detail(rows):
         dim, cat, v = str(r["Dimension"]).strip(), str(r["Category"]).strip(), num(r["Value"])
         if cat in JUNK or dim in NOT_SHOWN or not (1 <= m <= 12):
             continue
+        cat = merged(dim, cat)
         if cat not in order[dim]:
             order[dim].append(cat)
         det[dim][y][cat][m - 1] += v
@@ -427,8 +436,14 @@ def fill_from_archive(calls, deps, hours, det, order, hour_override, points):
             if dim == "Hour of call" and hour_override and y in hour_override:
                 continue  # the Callouts sheet still has this year
             if not any(nonzero(v) for v in det[dim].get(y, {}).values()):
-                det[dim][y] = collections.defaultdict(lambda: [0] * 12, cats); took = True
+                det[dim][y] = collections.defaultdict(lambda: [0] * 12)
+                for c, v in cats.items():
+                    tgt = det[dim][y][merged(dim, c)]
+                    for i in range(12):
+                        tgt[i] += v[i]
+                took = True
                 for c in snap["order"].get(dim, cats):
+                    c = merged(dim, c)
                     if c not in order[dim]:
                         order[dim].append(c)
         if not any(p["y"] == y for p in points) and snap["points"]:

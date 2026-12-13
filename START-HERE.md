@@ -62,6 +62,10 @@ handover notes in the private `ldsamra-stats` repository before rearranging.
   search). Not a typo.
 - Older years: main figures from 2019, team hours from 2024, breakdowns from
   2025, map from 2026.
+- **Rescue 199 and Rescue 899 show as one bar, "Rescue 199/899"** (Lee,
+  13 Dec 2026). Rescue 899 replaced Rescue 199 in autumn 2026. The workbook
+  keeps the real aircraft on each call-out; `MERGE` in `tools/build_stats.py`
+  adds them together, in every year. Add a line there to merge other names.
 
 ## Highest recorded year box (added 5 Nov 2026)
 
