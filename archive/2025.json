@@ -665,7 +665,7 @@
     0,
     0
    ],
-   "Rescue 199": [
+   "Rescue 199/899": [
     3,
     0,
     3,
@@ -2232,13 +2232,13 @@
    "Unknown"
   ],
   "Air support": [
+   "Rescue 199/899",
    "Helimed 08",
    "Helimed 58",
    "Helimed 63",
    "Helimed 75",
    "Rescue 912",
-   "Rescue 936/336",
-   "Rescue 199"
+   "Rescue 936/336"
   ],
   "Call source": [
    "CUMPOL",
