@@ -43,7 +43,8 @@ handover notes in the private `ldsamra-stats` repository before rearranging.
 
 - **All breakdowns are public and live**, including injury, medical, age band
   and sex (Lee's decision). They are counts only.
-- **Air outcome and Team role are not shown.**
+- **Air outcome, Team role and Handover are not shown.** (Handover taken off
+  13 Dec 2026, Lee: it means little to the public.)
 - **Headline is 999 calls** (819 for Jan-Oct 2026). The North Wales drone job
   on 29 June 2026 (Source = Other) is not a 999 call, so it is left out of
   that figure, as in the workbook. It still shows under "Who made the 999 call".

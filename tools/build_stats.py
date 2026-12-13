@@ -46,14 +46,15 @@ INJURED_GROUP = {"Injured", "Medical Emergency", "Ambulance Assist", "Body Recov
 # Cells in the export that are placeholders, not categories.
 JUNK = {"", "0", "—", "-", "None recorded"}
 # Breakdowns only recorded from this year and month (shown as a note on the page).
-RECORDED_FROM = {"Outcome": (2026, 9), "Handover": (2026, 9)}
+RECORDED_FROM = {"Outcome": (2026, 9)}
 # Days with a call-out: each date counts once, however many call-outs or teams
 # (the old report's Day of the week chart). Worked out from the Callouts sheet's
 # Date column, so it starts in 2026. Lee, 8 Nov 2026.
 DAYS = "Days with a call-out"
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-# Breakdowns in the export that the dashboard does not show (Lee, 1 Nov 2026).
-NOT_SHOWN = {"Air outcome", "Team role"}
+# Breakdowns in the export that the dashboard does not show (Lee, 1 Nov 2026;
+# Handover added 13 Dec 2026: it means little to the public).
+NOT_SHOWN = {"Air outcome", "Team role", "Handover"}
 # Names shown as one bar. The workbook keeps the real name on each call-out;
 # only the dashboard adds them together (Lee, 13 Dec 2026).
 #  - Rescue 199 was replaced by Rescue 899 in autumn 2026: same aircraft role.

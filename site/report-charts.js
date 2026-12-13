@@ -30,4 +30,4 @@ window.REPORT_CHARTS = [
   "days_with_callout",      // Days with a call-out (each day once; from 2026)
 ];
 
-// Also available, not used at the moment: "outcome", "handover"
+// Also available, not used at the moment: "outcome"

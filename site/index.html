@@ -638,7 +638,6 @@ const DETAIL = [
   ["Hour of call", "Time of day the call came in", { hours:true, wide:true }],
   ["Air support", "Air support", {}],
   ["Outcome", "Outcome", {}],
-  ["Handover", "Handover", {}],
   ["Fatal reason", "Fatalities", {}],
 ];
 function drawDetails() {
@@ -901,7 +900,7 @@ Promise.all([
    report-charts.js and saves the chart on show as a picture. */
 const DIM_OF = { root_cause:"Root cause", injured_avoidable:"Injured vs Avoidable", activity:"Activity", injury:"Injury",
   medical:"Medical", age_band:"Age band", sex:"Sex", air_support:"Air support", fatalities:"Fatal reason",
-  hour_of_call:"Hour of call", day_of_week:"Day of week", days_with_callout:"Days with a call-out", outcome:"Outcome", handover:"Handover" };
+  hour_of_call:"Hour of call", day_of_week:"Day of week", days_with_callout:"Days with a call-out", outcome:"Outcome" };
 function reportDefs(y) {
   const run = (k) => { const ys = S.years.filter((yy) => lastM(k, yy) && yy <= y && yy > y - 3); return ys.length > 1 ? `, ${ys[0]} to ${y}` : `, ${y}`; };
   return {
