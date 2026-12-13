@@ -625,8 +625,8 @@ function drawHours() {
 
 /* ---------- breakdowns ---------- */
 const DETAIL = [
-  ["Root cause", "Root cause", {}],
-  ["Injured vs Avoidable", "Injured or avoidable", { note:"Injured counts Injured, Medical Emergency, Ambulance Assist and Body Recovery. Every other root cause counts as avoidable." }],
+  ["Root cause", "Root cause", { oldTallies:true }],
+  ["Injured vs Avoidable", "Injured or avoidable", { oldTallies:true, note:"Injured counts Injured, Medical Emergency, Ambulance Assist and Body Recovery. Every other root cause counts as avoidable." }],
   ["Activity", "Activity", {}],
   ["Injury", "Injury", { note:"Counts casualties, not call-outs." }],
   ["Medical", "Medical", { note:"Counts casualties, not call-outs." }],
@@ -657,6 +657,9 @@ function drawDetails() {
     let note = o.note || "";
     const rf = (S.recordedFrom || {})[dim];
     if (rf && (y < rf.year || (y === rf.year && m >= rf.month))) note = (note ? note + " " : "") + `Recorded from ${MONTHS_LONG[rf.month - 1]} ${rf.year}.`;
+    /* Before Sep 2026 root causes are old monthly tallies, which sometimes counted more than one
+       per call-out. Shown for 2026 and earlier only; from 2027 there is one per call-out (Lee, 13 Dec 2026). */
+    if (o.oldTallies && y <= 2026) note = (note ? note + " " : "") + "Before September 2026, root causes come from old monthly tallies that sometimes counted more than one per call-out, so totals can be higher than the 999 calls. Compare the percentages.";
     card.innerHTML = `<h2>${esc(title)}</h2>${note ? `<p class="note">${esc(note)}</p>` : ""}<div class="chart"></div>`;
     host.appendChild(card);
     jobs.push([card, dim, title, o]);
