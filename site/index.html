@@ -487,10 +487,10 @@ function drawMonthly() {
   $("monTitle").textContent = `${label} by month`;
   if (!lastM(k, y)) { host.innerHTML = `<div class="error">${label} not recorded for ${y}.</div>`; $("monKey").innerHTML = ""; $("monNote").textContent = ""; return; }
   const ser = [{ y, vals:monthly(k, y), lm:lastM(k, y), c:"var(--red)" }];
-  if (hasYear(ly) && lastM(k, ly)) ser.push({ y:ly, vals:monthly(k, ly), lm:lastM(k, ly), c:"var(--last)" });
+  if (hasYear(ly) && lastM(k, ly)) ser.unshift({ y:ly, vals:monthly(k, ly), lm:lastM(k, ly), c:"var(--last)" }); // last year first, on the left
   columns(host, MONTHS, ser, `${label} by month`, (i) => `<b>${MONTHS_LONG[i]}</b><br>` + ser.map((s) => `${s.y}: ${i < s.lm ? fmt(s.vals[i]) : "–"}`).join("<br>"));
   legend("monKey", ser.map((s) => ["sw", s.c, String(s.y)]));
-  $("monNote").textContent = ser.length > 1 ? `Each month in ${y} beside the same month in ${ly}.` : `Each month in ${y}.`;
+  $("monNote").textContent = ser.length > 1 ? `Each month in ${ly} beside the same month in ${y}.` : `Each month in ${y}.`;
 }
 
 /* ---------- monthly figures table ---------- */
@@ -904,7 +904,7 @@ function reportDefs(y) {
   return {
     calls_running:       { id:"running",    caption:"999 calls through the year" + run("calls"),           draw:() => { state.measure = "calls"; state.runYears = 3; drawRunning(); } },
     deployments_running: { id:"running",    caption:"Team responses through the year" + run("deployments"), draw:() => { state.measure = "deployments"; state.runYears = 3; drawRunning(); } },
-    calls_by_month:      { id:"monthly",    caption:`999 calls by month, ${y}` + (hasYear(y - 1) ? ` and ${y - 1}` : ""), draw:() => { state.measure = "calls"; drawMonthly(); } },
+    calls_by_month:      { id:"monthly",    caption:`999 calls by month, ` + (hasYear(y - 1) ? `${y - 1} and ${y}` : `${y}`), draw:() => { state.measure = "calls"; drawMonthly(); } },
     every_year:          { id:"everyYear",  caption:"999 calls and team responses, every year",         draw:() => { state.both = true; drawEveryYear(); } },
     call_source:         { id:"source",     caption:"Who made the 999 call",                              draw:() => drawSource() },
     deployments_by_team: { id:"teams",      caption:"Responses by team",                                draw:() => drawTeams() },
