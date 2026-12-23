@@ -365,7 +365,7 @@ function drawHeader() {
   $("take").textContent = take;
   const w = S.waiting;
   $("waitNote").hidden = !w;
-  if (w) $("waitNote").textContent = `Figures for ${w.year} will appear here shortly. Until then the latest full figures are shown.`;
+  if (w) $("waitNote").textContent = `We are still waiting for some teams to finish their ${w.year - 1} reports. Figures for ${w.year} will appear here once they are in. Until then the latest full figures are shown.`;
   $("updated").textContent = "Last updated " + (S.updatedAt
     ? new Date(S.updatedAt).toLocaleString("en-GB", { dateStyle:"long", timeStyle:"short", timeZone:"Europe/London" })
     : new Date(S.updated).toLocaleDateString("en-GB", { dateStyle:"long" })) + ".";
