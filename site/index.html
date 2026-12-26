@@ -279,12 +279,24 @@ function showTip(ev, html) {
   if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 12;
   tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
 }
-const hideTip = () => { tip.style.display = "none"; };
+let tipNode = null; // the bar or row whose box is on show
+let downAt = null;  // where the finger went down, to tell a tap from a swipe
+const hideTip = () => { tip.style.display = "none"; tipNode = null; };
+// Mouse: the box follows the pointer. Finger: a tap opens it; tapping it again,
+// tapping anywhere else, or scrolling closes it. A swipe to scroll never opens it.
 function hover(node, html) {
-  node.addEventListener("mousemove", (e) => showTip(e, html));
-  node.addEventListener("mouseleave", hideTip);
-  node.addEventListener("touchstart", (e) => showTip(e.touches[0], html), { passive:true });
+  node.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { showTip(e, html); tipNode = node; } });
+  node.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hideTip(); });
+  node.addEventListener("pointerup", (e) => {
+    if (e.pointerType === "mouse" || !downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 10) return;
+    if (tipNode === node) hideTip(); else { showTip(e, html); tipNode = node; }
+  });
 }
+document.addEventListener("pointerdown", (e) => {
+  downAt = { x:e.clientX, y:e.clientY };
+  if (e.pointerType !== "mouse" && e.target !== tipNode) hideTip();
+});
+addEventListener("scroll", hideTip, { passive:true, capture:true });
 
 /* ---------- drawing helpers ---------- */
 const NS = "http://www.w3.org/2000/svg";
@@ -940,7 +952,7 @@ window.reportChart = function (name) {
 let resizeTimer, lastWidth = innerWidth;
 addEventListener("resize", () => {
   if (Math.abs(innerWidth - lastWidth) < 20) return;
-  lastWidth = innerWidth; clearTimeout(resizeTimer);
+  lastWidth = innerWidth; hideTip(); clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => { if (S) { drawRunning(); drawMonthly(); drawSource(); drawEveryYear(); drawTeams(); drawHours(); drawDetails(); } }, 150);
 });
 </script>
