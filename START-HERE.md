@@ -140,6 +140,34 @@ them from the website when you click **Build**. Nothing to save or load by hand.
 - Report mode is not counted in GoatCounter.
 - Only totals are drawn, the same as the website shows.
 
+## Page layout on phone, tablet and laptop (added 26 Dec 2026)
+
+- **Jump buttons** (Top, Months, Teams, Causes, Map) stay at the top while
+  you scroll, and mark the part of the page you are in.
+- **"Last updated"** is under the title. If the figures are more than a day
+  old, the page says so. The job runs every 2 hours, so that means it has
+  stopped: check GitHub > Actions, and the OneDrive key.
+- **Phone:** the big number boxes sit two by two, and the monthly table says
+  "Swipe the table sideways" when it does not fit.
+- **Tablet and laptop:** charts are packed closely, so a short one leaves no
+  blank space beside a tall one. `packCards()` in `site/index.html` does this,
+  so the order on screen can differ slightly from the order in the code.
+- **Pop-up box on a chart:** tap a bar to open it. Tap it again, tap anywhere
+  else, or scroll to close it.
+- Report mode (`?report=YEAR`) is left alone, so the annual report pictures
+  are not changed.
+
+## "What's new" box (added 27 Dec 2026)
+
+- Tells visitors what changed on the page, when, and who by. The list is in
+  `site/changes.js`, newest first. **Add a block there with every change that
+  visitors will notice.**
+- Opens by itself once per visitor for each new change, for 30 days after its
+  date. "See what has changed on this page" in "About these figures" opens the
+  full list at any time.
+- It is for changes to the page, not to the figures.
+- What a visitor has seen is remembered on their own device only.
+
 ## Save a chart as a picture (added 10 Nov 2026)
 
 Every chart on the dashboard has a small **Save PNG** button in its top
@@ -188,6 +216,7 @@ B4 back to that year for one night, or edit its archive file.
 | `tools/osgrid.py` | Turns OS grid references into map positions. Works offline. |
 | `.github/workflows/nightly.yml` | The job. Every 2 hours at about 23 minutes past (GitHub can start it up to an hour late). Also runs by hand, or when files change. To go back to nightly, set the cron line to `"23 2 * * *"`. |
 | `archive/` | Finished years, saved by the nightly job. Totals and map dots only. |
+| `site/changes.js` | The "What's new" list: date, who and what. |
 | `site/report-charts.js` | The list of charts for the annual report, in order. |
 | `tools/make_charts.py` | The nightly step that saves the report charts as pictures. |
 | `charts/` | Report charts for finished years, saved by the nightly job. |

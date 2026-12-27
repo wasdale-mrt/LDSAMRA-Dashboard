@@ -81,6 +81,35 @@
   .switch { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
   .switch .btn { font-size:14px; padding:4px 10px; }
 
+  /* jump buttons: stay at the top while you scroll */
+  .jump { position:sticky; top:0; z-index:1500; display:flex; gap:6px; margin:0 -16px; padding:8px 16px;
+          background:var(--bg); border-bottom:1px solid var(--line); }
+  .jump a { flex:0 1 auto; padding:6px 14px; border-radius:8px; font-size:15px; text-align:center; text-decoration:none;
+            color:var(--ink); border:1px solid transparent; white-space:nowrap; }
+  .jump a:hover { background:var(--hover); }
+  .jump a:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .jump a[aria-current] { background:var(--panel); border-color:var(--line); color:var(--red); font-weight:600; }
+  h3.part { scroll-margin-top:64px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior:smooth; } }
+  @media print { .jump { display:none; } }
+
+  /* charts packed closely on wider screens: packCards() sets how many 1px rows each card takes */
+  .grid.packed { grid-auto-rows:1px; grid-auto-flow:row dense; row-gap:0; }
+
+  .stale { border-left:4px solid var(--red); color:var(--ink); }
+  .swipe { margin:10px 0 0; font-size:14px; font-weight:600; color:var(--ink); }
+
+  /* "What's new" box */
+  #news { width:min(480px, calc(100vw - 32px)); max-height:calc(100vh - 48px); overflow:auto; padding:20px; border:1px solid var(--line);
+          border-radius:12px; background:var(--panel); color:var(--ink); box-shadow:0 8px 30px rgba(0,0,0,.25); }
+  #news::backdrop { background:rgba(0,0,0,.45); }
+  #news h2 { font-size:20px; }
+  #news h3 { margin:14px 0 0; font-size:15px; font-weight:600; }
+  #news ul { color:var(--ink); font-size:15px; }
+  #news li { margin-top:4px; }
+  #news .btn { background:var(--red); border-color:var(--red); color:#fff; font-weight:600; display:block; width:100%; margin-top:18px; padding:10px; }
+  .linkbtn { font:inherit; padding:0; border:none; background:none; color:var(--red); text-decoration:underline; cursor:pointer; }
+
   /* monthly figures table */
   .scroll { overflow-x:auto; margin-top:10px; }
   table { width:100%; border-collapse:collapse; font-size:15px; font-variant-numeric:tabular-nums; }
@@ -100,13 +129,21 @@
   .keys { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:13px; color:var(--muted); margin-top:8px; }
   .keys .sw { border-radius:50%; }
   .explain { margin:10px 0 0; padding:10px 12px; border-radius:8px; background:var(--hover); font-size:14px; color:var(--muted); }
-  @media (max-width:600px) { #spots { height:380px; } .big { font-size:34px; } }
+  @media (max-width:600px) {
+    #spots { height:380px; }
+    .tiles { grid-template-columns:1fr 1fr; gap:10px; }
+    .tiles .card { padding:12px; }
+    .tiles .label, .tiles .foot { font-size:13px; line-height:1.4; }
+    .big { font-size:30px; }
+    .jump { gap:2px; padding:6px 12px; }
+    .jump a { flex:1 1 auto; padding:7px 4px; font-size:14px; }
+  }
 
   /* Report mode (?report=YEAR): used by the nightly job to save charts as pictures
      for the annual report. One chart at a time, light colours, no buttons. */
   html.report body { background:#fff; }
   html.report main { max-width:760px; padding:0; gap:0; }
-  html.report header, html.report #years, html.report #tiles, html.report h3.part, html.report #detNote,
+  html.report header, html.report .jump, html.report #years, html.report #tiles, html.report h3.part, html.report #detNote,
   html.report .switch, html.report .card > h2, html.report .site-foot, html.report .tip, html.report .savepng { display:none !important; }
   html.report .card { display:none; border:none; border-radius:0; padding:14px 16px 12px; }
   html.report .card.shot { display:block; }
@@ -121,15 +158,21 @@
   <header>
     <h1>LDSAMRA call-outs</h1>
     <p class="sub" id="sub">Loading the latest figures…</p>
+    <p class="sub" id="updated"></p>
     <p class="take" id="take"></p>
+    <p class="explain stale" id="staleNote" hidden></p>
     <p class="explain" id="waitNote" hidden></p>
   </header>
+
+  <nav class="jump" id="jump" aria-label="Jump to a part of the page">
+    <a href="#top">Top</a><a href="#part-year">Months</a><a href="#part-teams">Teams</a><a href="#part-causes">Causes</a><a href="#part-map">Map</a>
+  </nav>
 
   <nav class="years" id="years" aria-label="Choose a year"></nav>
 
   <section class="tiles" id="tiles"></section>
 
-  <h3 class="part">Through the year</h3>
+  <h3 class="part" id="part-year">Through the year</h3>
   <section class="grid">
     <div class="card">
       <h2>Where we are vs last year</h2>
@@ -148,6 +191,7 @@
     <div class="card wide">
       <h2 id="tabTitle">Monthly figures</h2>
       <p class="note" id="tabNote"></p>
+      <p class="swipe" id="swipeHint" hidden>Swipe the table sideways to see the running total &rarr;</p>
       <div class="scroll" id="table"></div>
     </div>
     <div class="card">
@@ -163,7 +207,7 @@
     </div>
   </section>
 
-  <h3 class="part">Teams</h3>
+  <h3 class="part" id="part-teams">Teams</h3>
   <section class="grid">
     <div class="card">
       <h2>Responses by team</h2>
@@ -187,11 +231,11 @@
     </div>
   </section>
 
-  <h3 class="part">Why, who and when</h3>
+  <h3 class="part" id="part-causes">Why, who and when</h3>
   <p class="note" id="detNote" style="margin-top:-8px"></p>
   <section class="grid" id="details"></section>
 
-  <h3 class="part">Map</h3>
+  <h3 class="part" id="part-map">Map</h3>
   <section class="grid">
     <div class="card wide">
       <h2>Call-out spots</h2>
@@ -209,8 +253,8 @@
         <li>Injury, medical, age band and sex count casualties, so they can add up to more than the number of call-outs.</li>
         <li>No names, exact dates or casualty details are shown.</li>
         <li>Visits to this page are counted anonymously with GoatCounter. No cookies are used.<span id="visits" hidden></span></li>
+        <li id="newsLine" hidden><button class="linkbtn" type="button" id="newsOpen">See what has changed on this page</button>. Your device remembers which changes you have seen. That is not sent anywhere.</li>
       </ul>
-      <p class="note" style="margin-top:10px" id="updated"></p>
     </div>
   </section>
 </main>
@@ -220,6 +264,11 @@
 </footer>
 <script>document.getElementById("footYear").textContent = new Date().getFullYear();</script>
 <div class="tip" id="tip" role="tooltip"></div>
+<dialog id="news" aria-labelledby="newsTitle">
+  <h2 id="newsTitle">What's new on this page</h2>
+  <div id="newsList"></div>
+  <button class="btn" type="button" id="newsOk" autofocus>OK, got it</button>
+</dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <!-- Visit counter: GoatCounter, no cookies, no personal data. Stats at https://ldsamra.goatcounter.com -->
@@ -250,6 +299,7 @@ if (!/[?&]report=/.test(location.search)) {
 })();
 </script>
 <script src="report-charts.js"></script>
+<script src="changes.js"></script>
 <script>
 "use strict";
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -333,7 +383,7 @@ function buttons(host, items, isOn, onClick) {
   items.forEach(([v, t]) => {
     const b = document.createElement("button");
     b.className = "btn"; b.type = "button"; b.textContent = t;
-    b.setAttribute("aria-pressed", isOn(v)); b.onclick = () => onClick(v);
+    b.setAttribute("aria-pressed", isOn(v)); b.onclick = () => { onClick(v); layout(); }; // a chart may have changed height
     host.appendChild(b);
   });
 }
@@ -381,6 +431,10 @@ function drawHeader() {
   $("updated").textContent = "Last updated " + (S.updatedAt
     ? new Date(S.updatedAt).toLocaleString("en-GB", { dateStyle:"long", timeStyle:"short", timeZone:"Europe/London" })
     : new Date(S.updated).toLocaleDateString("en-GB", { dateStyle:"long" })) + ".";
+  // The log is read every two hours, so figures over a day old mean something has gone wrong.
+  const old = S.updatedAt && Date.now() - new Date(S.updatedAt) > 24 * 3600 * 1000;
+  $("staleNote").hidden = !old;
+  if (old) $("staleNote").textContent = "These figures have not updated for more than a day, so the newest call-outs may be missing.";
   document.querySelectorAll(".yThis").forEach((e) => e.textContent = String(y));
   document.querySelectorAll(".yLast").forEach((e) => e.textContent = String(ly));
 }
@@ -891,11 +945,66 @@ async function saveCard(card, btn) {
   } finally { btn.disabled = false; }
 }
 
+/* ---------- page layout: jump buttons, close-packed charts, swipe hint ---------- */
+const JUMPS = [...document.querySelectorAll("#jump a")];
+function markJump() { // show which part of the page you are in
+  let on = 0;
+  JUMPS.forEach((a, i) => { const t = i && $(a.hash.slice(1)); if (t && t.getBoundingClientRect().top < 120) on = i; });
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && scrollY > 0) on = JUMPS.length - 1;
+  JUMPS.forEach((a, i) => i === on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+}
+/* With two or more columns, each card takes exactly the height it needs, so a short
+   chart no longer leaves a blank space beside a tall one. One column is left alone. */
+function packCards() {
+  if (REPORT) return;
+  document.querySelectorAll(".grid").forEach((g) => {
+    const many = getComputedStyle(g).gridTemplateColumns.split(" ").length > 1;
+    g.classList.toggle("packed", many);
+    [...g.children].forEach((c) => { c.style.gridRowEnd = many ? "span " + (Math.ceil(c.getBoundingClientRect().height) + 14) : ""; });
+  });
+}
+function swipeHint() { const t = $("table"); $("swipeHint").hidden = t.scrollWidth <= t.clientWidth + 4; }
+function layout() { packCards(); swipeHint(); markJump(); }
+if (!REPORT) {
+  addEventListener("scroll", markJump, { passive:true });
+  addEventListener("resize", () => { if (S) layout(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (S) layout(); });
+}
+
+/* ---------- what's new box: the list is in changes.js ----------
+   Opens by itself once per visitor for each new change, for 30 days after its date.
+   The link in "About these figures" opens the full list at any time. */
+const NEWS_KEY = "ldsamra-news-seen", NEWS_DAYS = 30;
+const newsId = (c) => c.date + "|" + c.what[0];
+function showNews(list) {
+  const day = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { dateStyle:"long", timeZone:"Europe/London" });
+  $("newsList").innerHTML = list.map((c) => `<h3>${esc(day(c.date))}, by ${esc(c.by)}</h3><ul>${c.what.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>`).join("");
+  $("news").showModal(); $("news").scrollTop = 0;
+}
+function startNews() {
+  const all = window.CHANGES || [], box = $("news");
+  if (REPORT || !all.length || !box.showModal) return;
+  $("newsLine").hidden = false;
+  $("newsOpen").onclick = () => showNews(all);
+  $("newsOk").onclick = () => box.close();
+  box.addEventListener("click", (e) => { // a tap outside the box closes it too
+    const r = box.getBoundingClientRect();
+    if (e.target === box && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) box.close();
+  });
+  let seen;
+  try { seen = localStorage.getItem(NEWS_KEY); } catch (e) { return; } // cannot remember, so do not keep opening it
+  const at = all.findIndex((c) => newsId(c) === seen);
+  const fresh = (at < 0 ? all : all.slice(0, at)).filter((c) => Date.now() - new Date(c.date) < NEWS_DAYS * 864e5);
+  if (!fresh.length) return;
+  box.addEventListener("close", () => { try { localStorage.setItem(NEWS_KEY, newsId(all[0])); } catch (e) {} }, { once:true });
+  showNews(fresh);
+}
+
 /* ---------- draw everything ---------- */
 function drawAll() {
   drawYears(); drawHeader(); drawTiles(); drawRunning(); drawMonthly(); drawTable();
   drawSource(); drawEveryYear(); drawTeams(); drawHours(); drawDetails(); drawMap();
-  addSaveButtons();
+  addSaveButtons(); layout();
 }
 
 Promise.all([
@@ -905,6 +1014,7 @@ Promise.all([
   S = s; POINTS = p;
   if (REPORT) return startReport();
   state.year = S.latest.year; drawAll();
+  try { startNews(); } catch (e) { console.log("What's new:", e); } // never let this stop the figures showing
 }).catch(() => { $("sub").textContent = "The figures could not be loaded. Please try again later."; window.REPORT_ERROR = "figures not loaded"; });
 
 /* ---------- report mode: one chart at a time, for the annual report pictures ----------
@@ -953,7 +1063,7 @@ let resizeTimer, lastWidth = innerWidth;
 addEventListener("resize", () => {
   if (Math.abs(innerWidth - lastWidth) < 20) return;
   lastWidth = innerWidth; hideTip(); clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => { if (S) { drawRunning(); drawMonthly(); drawSource(); drawEveryYear(); drawTeams(); drawHours(); drawDetails(); } }, 150);
+  resizeTimer = setTimeout(() => { if (S) { drawRunning(); drawMonthly(); drawSource(); drawEveryYear(); drawTeams(); drawHours(); drawDetails(); layout(); } }, 150);
 });
 </script>
 </body>
