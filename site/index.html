@@ -96,6 +96,9 @@
   /* charts packed closely on wider screens: packCards() sets how many 1px rows each card takes */
   .grid.packed { grid-auto-rows:1px; grid-auto-flow:row dense; row-gap:0; }
 
+  .notfinal { margin:14px 0 0; padding:14px 16px; border:2px solid var(--red); border-left-width:8px; border-radius:8px; background:var(--panel); color:var(--ink); font-size:16px; }
+  .notfinal strong { display:block; font-size:20px; line-height:1.25; color:var(--red); }
+  .notfinal p { margin:6px 0 0; }
   .stale { border-left:4px solid var(--red); color:var(--ink); }
   .swipe { margin:10px 0 0; font-size:14px; font-weight:600; color:var(--ink); }
 
@@ -161,7 +164,7 @@
     <p class="sub" id="updated"></p>
     <p class="take" id="take"></p>
     <p class="explain stale" id="staleNote" hidden></p>
-    <p class="explain" id="waitNote" hidden></p>
+    <div class="notfinal" id="waitNote" role="note" hidden></div>
   </header>
 
   <nav class="jump" id="jump" aria-label="Jump to a part of the page">
@@ -414,6 +417,22 @@ function teamTotals(metric, y, a, b) {
 }
 
 /* ---------- header, years, tiles ---------- */
+/* The "not final" box. Shows from the first call-out of a new year until the year cell (Summary B4)
+   moves on. The number and the teams come from the workbook, so they update by themselves. */
+function drawWaitNote(w) {
+  const y = w.year - 1, r = w.reports, lines = [];
+  if (r && r.count) {
+    const names = r.teams.length > 1 ? r.teams.slice(0, -1).join(", ") + " and " + r.teams[r.teams.length - 1] : r.teams[0];
+    lines.push(`We are still waiting for ${r.count} team incident report${r.count === 1 ? "" : "s"} from ${names}.`
+      + (r.count > 1 ? " Each team sends its own report, so one call-out can need more than one." : "")
+      + (r.checked ? ` Last checked ${new Date(r.checked + "T12:00:00Z").toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric", timeZone:"Europe/London" })}.` : ""));
+  } else if (!r) lines.push(`We are still waiting for some teams to finish their ${y} reports.`);
+  lines.push(`The ${y} figures below are still being checked and may change. Figures for ${w.year} will appear here once ${y} is complete.`);
+  const head = document.createElement("strong");
+  head.textContent = `These are not the final figures for ${y}`;
+  $("waitNote").replaceChildren(head, ...lines.map((t) => { const p = document.createElement("p"); p.textContent = t; return p; }));
+}
+
 function drawHeader() {
   const y = state.year, ly = y - 1, m = lastM("calls", y), part = m < 12;
   $("sub").textContent = part
@@ -427,7 +446,7 @@ function drawHeader() {
   $("take").textContent = take;
   const w = S.waiting;
   $("waitNote").hidden = !w;
-  if (w) $("waitNote").textContent = `We are still waiting for some teams to finish their ${w.year - 1} reports. Figures for ${w.year} will appear here once they are in. Until then the latest full figures are shown.`;
+  if (w) drawWaitNote(w);
   $("updated").textContent = "Last updated " + (S.updatedAt
     ? new Date(S.updatedAt).toLocaleString("en-GB", { dateStyle:"long", timeStyle:"short", timeZone:"Europe/London" })
     : new Date(S.updated).toLocaleDateString("en-GB", { dateStyle:"long" })) + ".";

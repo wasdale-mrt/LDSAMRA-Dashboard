@@ -197,8 +197,11 @@ The workbook's export sheets follow the yellow year cell on the Summary sheet
 
 1. Finish December's entries and team hours, and build the annual report.
 2. Change B4 to the new year. Until then, the new year's call-outs are not
-   counted on the dashboard, and the page says the new figures will appear
-   shortly (the nightly log also warns).
+   counted on the dashboard, and a red box at the top says the figures are
+   not final (the nightly log also warns). The box gives the number of team
+   reports marked "Not in MREW" on Deployments for the old year, the teams
+   they are from, and the "Exported on" date from MREW import. Reports marked
+   Deleted from MREW are left out. It all updates from the workbook.
 
 Nothing is lost when B4 moves on. Every finished year is saved by the nightly
 job in `archive/<year>.json` (totals and map dots only, the same as the

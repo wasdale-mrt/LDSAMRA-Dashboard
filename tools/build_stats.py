@@ -477,6 +477,44 @@ def waiting_year(this_year, calls, recs):
     return None
 
 
+def missing_reports(wb, year, recs):
+    """Team reports for this year's call-outs that are not in MREW yet (Lee, 1 Jan 2027).
+
+    Counts the Deployments rows the workbook marks "Not in MREW": one per team,
+    and one per day on a search over several days, so it matches "Not in MREW yet"
+    on MREW import. Rows marked Deleted from
+    MREW are left out. Only the total, the team names and the date of the last MREW
+    export are returned. None if the sheet has no "In MREW?" column.
+    """
+    ids = {str(r["id"]).strip() for r in recs if int(r["year"]) == year}
+    head, missing = None, []
+    for r in wb["Deployments"].iter_rows(values_only=True):
+        if head is None:
+            if r and "Callout ID" in r:
+                head = [str(h).strip() if h else "" for h in r]
+                if "In MREW?" not in head:
+                    return None
+            continue
+        d = dict(zip(head, r))
+        team = str(d.get("Team") or "").strip()
+        if not team or str(d.get("Callout ID") or "").strip() not in ids:
+            continue
+        if str(d.get("Deleted from MREW") or "").strip().lower() == "yes":
+            continue
+        if str(d.get("In MREW?") or "").strip().lower() == "not in mrew":
+            missing.append(team)
+    if head is None:
+        return None
+    teams = set(missing)
+    rank = {t: i for i, t in enumerate(TEAM_ORDER)}
+    checked = None
+    if "MREW import" in wb.sheetnames:       # AE3: the date the MREW export was run
+        for r in wb["MREW import"].iter_rows(min_row=3, max_row=3, min_col=31, max_col=31, values_only=True):
+            checked = date_of(r[0]) if r else None
+    return {"count": len(missing), "teams": sorted(teams, key=lambda t: (rank.get(t, 99), t)),
+            "checked": checked.isoformat() if checked else None}
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -517,6 +555,8 @@ def main():
     saved = save_finished_years(today.year, calls, deps, hours, det, order, hour_override, points)
     from_archive = fill_from_archive(calls, deps, hours, det, order, hour_override, points)
     waiting = waiting_year(today.year, calls, recs)
+    if waiting and a.xlsx:
+        waiting["reports"] = missing_reports(wb, today.year - 1, recs)
 
     stats = assemble(calls, deps, hours, det, order, hour_override)
     stats["waiting"] = waiting
@@ -549,6 +589,9 @@ def main():
         print(f"::warning::{waiting['count']} call-outs are logged for {waiting['year']}, but the export "
               f"sheets do not count {waiting['year']} yet. Change the yellow year cell on the Summary "
               f"sheet (B4) to {waiting['year']}.")
+        rep = waiting.get("reports")
+        print(f"Team reports for {waiting['year'] - 1} not in MREW yet: "
+              + (f"{rep['count']} from {len(rep['teams'])} teams" if rep else "could not be counted"))
 
 
 if __name__ == "__main__":
